@@ -449,7 +449,7 @@ export default function MouseModel({ transitionColor }, ...props) {
                 <group name="WheelHole_Dull_geo_36">
                   <mesh
                     name="Object_76"
-                    castShadow
+                    castShadow  
                     receiveShadow
                     geometry={nodes.Object_76.geometry}
                     material={materials.Dull_MAT}

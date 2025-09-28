@@ -9,6 +9,7 @@ import { useSnapshot } from 'valtio'
 import Model from './MouseModel'
 import GradientBackground from './GradientBg'
 import { state } from './store'
+import Particles from './Particles'
 
 
 
@@ -65,6 +66,7 @@ function Scene() {
           <DepthOfField target={[0, 0, 13]} focalLength={0.3} bokehScale={15} height={700} />
         </EffectComposer> */}
         <Effects />
+        <Particles  particlesCount={50} />
 
         <CameraAnimation />
       </Suspense>
