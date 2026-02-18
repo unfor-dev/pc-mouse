@@ -1,78 +1,65 @@
-import React, { useRef, Suspense } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
-import './styles.css'
-import { Billboard, Capsule, Environment, Float, Lightformer, MeshTransmissionMaterial, Text, Grid, OrbitControls, MeshReflectorMaterial, PerspectiveCamera } from '@react-three/drei'
-import { Bloom, DepthOfField, EffectComposer, HueSaturation, Vignette, Glitch } from '@react-three/postprocessing'
-import CameraAnimation from './CameraAnimation'
-import Effects from './Effects'
+import { Suspense, useEffect } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
+import { Environment, Float, Lightformer, Stars } from '@react-three/drei'
 import { useSnapshot } from 'valtio'
-import Model from './MouseModel'
-import GradientBackground from './GradientBg'
+
 import { state } from './store'
-import Particles from './Particles'
+import { PostEffects, GradientBackground, CameraAnimation } from './components/Effects'
+import MouseModel1 from './components/MouseModel1'
+import { useWindowSize } from './hooks'
 
+function ResponsiveCamera() {
+  const { camera } = useThree()
+  const { width } = useWindowSize()
 
+  useEffect(() => {
+    // FOV: katta = model kichik ko'rinadi
+    const fov = width > 1024 ? 25 : width > 768 ? 32 : 40
+    camera.fov = fov
+    camera.updateProjectionMatrix()
+  }, [width, camera])
 
-function Scene() {
+  return null
+}
+
+export default function Scene() {
   const { selectedColor } = useSnapshot(state)
+
   return (
-    <Canvas camera={{ position: [0, 0, 5], fov: 25 }}>
-
-      {/* <color attach="background" args={['#222222']} /> */}
+    <Canvas
+      camera={{ position: [0, 0, 5], fov: 25 }}
+      dpr={[1, 1.5]}
+      performance={{ min: 0.5 }}
+    >
+      <color attach="background" args={['#0a0a1a']} />
+      <fog attach="fog" args={['#0a0a1a', 25, 80]} />
       <GradientBackground />
+      <ResponsiveCamera />
 
-      {/* <OrbitControls
-            onChange={(e) => {
-              const pos = e.target.object.position
-              console.log(pos.x, pos.y, pos.z)
-            }} 
-          />  */}
-
-          {/* <OrbitControls
-            onChange={(e) => {
-              const pos = e.target.object.position
-              const target = e.target.target
-              console.log("camera position:", pos.x, pos.y, pos.z)
-              console.log("camera target:", target.x, target.y, target.z)
-            }}
-          /> */}
-
-
-
-      
       <Suspense fallback={null}>
+        <Float speed={1.2} rotationIntensity={0.6} floatIntensity={0.2}>
+          <MouseModel1 transitionColor={selectedColor} scale={4} position={[0, 0, 0.18]} />
+        </Float>
 
-          {/* <MouseModel scale={5} position={[0, 0, 0]} rotation={[0, 0, 0]} castShadow receiveShadow /> */}
-          <Float speed={1} rotationIntensity={1} floatIntensity={0.1}>
-            <Model transitionColor={selectedColor} scale={4} position={[0, 0, 0.18]} rotation={[0, 0, 0]} castShadow receiveShadow />
-          </Float>
-          
-          <directionalLight
-            castShadow
-            position={[5, 10, 5]}
-            intensity={2}
-            shadow-mapSize-width={2048}
-            shadow-mapSize-height={2048}
-          />
-          <Environment resolution={512}>
-            <Lightformer intensity={10} rotation-y={Math.PI / 2} position={[-50, 2, 0]} scale={[100, 2, 1]} />
-            <Lightformer intensity={2} rotation-y={-Math.PI / 2} position={[50, 2, 0]} scale={[100, 2, 1]} />
-          </Environment>
+        {/* Simplified lights for better performance */}
+        <directionalLight position={[5, 10, 5]} intensity={2.5} color="#ffffff" />
+        <directionalLight position={[-5, 5, -5]} intensity={1} color="#48dbfb" />
+        <pointLight position={[0, 3, 2]} intensity={2} color="#ff6b6b" distance={15} />
 
-          <hemisphereLight intensity={1} />
+        {/* Environment - reduced resolution */}
+        <Environment resolution={256}>
+          <Lightformer intensity={4} rotation-y={Math.PI / 2} position={[-50, 2, 0]} scale={[100, 2, 1]} color="#48dbfb" />
+          <Lightformer intensity={3} rotation-y={-Math.PI / 2} position={[50, 2, 0]} scale={[100, 2, 1]} color="#ff9ff3" />
+        </Environment>
 
-        {/* <EffectComposer disableNormalPass>
-          <Bloom luminanceThreshold={0} mipmapBlur luminanceSmoothing={0.0} intensity={1} />
-          <DepthOfField target={[0, 0, 13]} focalLength={0.3} bokehScale={15} height={700} />
-        </EffectComposer> */}
-        <Effects />
-        <Particles  particlesCount={50} />
+        <ambientLight intensity={0.4} />
 
+        {/* Stars */}
+        <Stars radius={80} depth={50} count={30} factor={3} saturation={0.5} fade speed={0.5} />
+
+        <PostEffects />
         <CameraAnimation />
       </Suspense>
     </Canvas>
   )
 }
-
-export default Scene
-
